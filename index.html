@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VibeCoding — Mini E-Learning Platform (Prototype)</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a2d9b1c6c5.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --accent: #6c63ff;
+      --accent-2: #00c6ff;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      background: linear-gradient(180deg,var(--bg) 0%, #eef2ff 100%);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Layout */
+    .app {
+      max-width:1100px;
+      margin:32px auto;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:24px;
+      padding:20px;
+    }
+
+    /* Sidebar (course list) */
+    .sidebar {
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 6px 20px rgba(20,20,50,0.06);
+      height:fit-content;
+      position:sticky;
+      top:20px;
+    }
+    .sidebar h2{margin:0 0 10px 0;font-size:18px;color:var(--accent)}
+    .user {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .avatar {
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:white;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;
+      box-shadow:0 4px 10px rgba(108,99,255,0.18);
+    }
+    .user .meta {font-size:14px}
+    .user .meta small{display:block;color:var(--muted);font-size:12px}
+
+    .search {
+      display:flex;gap:8px;align-items:center;margin-bottom:14px;
+    }
+    .search input{
+      flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9f2;background:#fbfbff;
+      outline:none;font-size:14px;
+    }
+    .course-list {
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .course-item {
+      display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s;
+    }
+    .course-item:hover{
+      transform:translateY(-3px);
+      box-shadow:0 6px 18px rgba(15,15,50,0.06);
+      background:linear-gradient(90deg,#fff,#fbfdff);
+    }
+    .course-item.active{outline:3px solid rgba(108,99,255,0.08)}
+    .course-thumb{
+      width:56px;height:48px;border-radius:8px;background:linear-gradient(135deg,#ffd89b,#19547b);
+      color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;
+    }
+    .course-meta h4{margin:0;font-size:14px}
+    .course-meta small{color:var(--muted);font-size:12px}
+
+    /* Main content */
+    .main {
+      background:transparent;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .card {
+      background:var(--card);padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(20,20,50,0.05);
+    }
+
+    .course-header {
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+    }
+    .course-title{display:flex;gap:12px;align-items:center}
+    .course-title h2{margin:0;font-size:20px}
+    .course-actions{display:flex;gap:10px;align-items:center}
+    .btn {
+      padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;
+      background:var(--accent);color:white;box-shadow:0 6px 18px rgba(108,99,255,0.18);
+      transition:transform .12s ease,opacity .12s;
+    }
+    .btn.secondary{
+      background:#fff;color:var(--accent);border:1px solid rgba(108,99,255,0.12);box-shadow:none;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid #eee}
+
+    .progress {
+      display:flex;align-items:center;gap:12px;margin-top:12px;
+    }
+    .progress-bar {
+      height:12px;background:#eef2ff;border-radius:999px;flex:1;overflow:hidden;
+    }
+    .progress-bar-inner {
+      height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;
+      transition:width .5s ease;
+    }
+    .progress-text{font-weight:600;font-size:13px;color:var(--muted)}
+
+    /* Lessons list */
+    .lessons {margin-top:18px;display:flex;flex-direction:column;gap:10px}
+    .lesson {
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);
+      border:1px solid #f1f5f9;
+    }
+    .lesson .check {
+      width:22px;height:22px;border-radius:6px;border:1px solid #e6e9f2;display:flex;align-items:center;justify-content:center;
+      cursor:pointer;background:white;
+    }
+    .lesson.completed{opacity:0.9}
+    .lesson h4{margin:0;font-size:14px}
+    .lesson small{color:var(--muted);font-size:12px}
+
+    /* Completed badge */
+    .badge {
+      display:inline-flex;gap:8px;align-items:center;background:linear-gradient(90deg,#ecffef,#d1ffd7);color:var(--success);
+      padding:6px 8px;border-radius:999px;font-weight:700;font-size:13px;
+    }
+
+    /* Tiny helper */
+    .muted{color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .app{grid-template-columns:1fr; padding:12px}
+      .sidebar{position:static}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app" role="application" aria-label="Mini e-learning platform">
+
+    <!-- LEFT / SIDEBAR -->
+    <aside class="sidebar" aria-labelledby="courses-title">
+      <h2 id="courses-title">My Courses</h2>
+
+      <div class="user" id="userBox" aria-live="polite">
+        <div class="avatar" id="avatar">IA</div>
+        <div class="meta">
+          <div id="greeting">Welcome</div>
+          <small id="usernameHint">Sign in to save progress</small>
+        </div>
+      </div>
+
+      <div class="search">
+        <input type="search" id="searchInput" placeholder="Search courses..." aria-label="Search courses">
+        <button class="btn ghost" id="signinBtn" title="Sign in / Sign up">Sign in</button>
+      </div>
+
+      <div class="course-list" id="courseList" role="list"></div>
+    </aside>
+
+    <!-- RIGHT / MAIN -->
+    <main class="main" id="mainContent">
+      <!-- Course detail card -->
+      <section class="card" id="courseCard" aria-live="polite">
+        <div class="course-header">
+          <div class="course-title">
+            <div class="course-thumb" id="courseThumb">C</div>
+            <div>
+              <h2 id="courseName">Select a course</h2>
+              <small id="courseCategory" class="muted">Category</small>
+            </div>
+          </div>
+
+          <div class="course-actions">
+            <div id="completedBadge" style="display:none" class="badge"><i class="fa-solid fa-check"></i> Completed</div>
+            <button class="btn" id="markCompleteBtn" style="display:none">Mark Course Completed</button>
+            <button class="btn secondary" id="resetProgress" style="display:none">Reset Progress</button>
+          </div>
+        </div>
+
+        <div class="progress" aria-hidden="false">
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress-bar-inner" id="progressInner" style="width:0%"></div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+
+        <div class="lessons" id="lessonsList" aria-live="polite" aria-label="Course lessons">
+          <p class="muted">Select a course from the left to see lessons.</p>
+        </div>
+      </section>
+
+      <!-- Small info / tips -->
+      <section class="card" id="tipsCard">
+        <h3 style="margin:0 0 10px 0">How this works</h3>
+        <p class="muted" style="margin:0 0 8px 0">This is a prototype. Progress is stored in your browser (localStorage). Sign in to store your name locally and display it across sessions.</p>
+        <p class="muted" style="margin:0">Try checking lesson items, marking a course completed, or resetting progress.</p>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Sign in modal (simple) -->
+  <div id="modal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(10,10,30,0.45);align-items:center;justify-content:center;">
+    <div style="width:360px;background:white;padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(10,10,30,0.3);">
+      <h3 style="margin:0 0 8px 0">Sign in / Create profile</h3>
+      <p class="muted" style="margin:0 0 12px 0">Enter a display name to save locally on this device.</p>
+      <input id="nameInput" placeholder="Your name" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e5e7eb;margin-bottom:12px">
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn ghost" id="modalClose">Cancel</button>
+        <button class="btn" id="modalSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  Mini E-Learning prototype
+  - Data model stored in 'courses' array
+  - Progress saved in localStorage under key 'vibecoding_progress'
+  - User saved in localStorage under 'vibecoding_user'
+*/
+
+const COURSES = [
+  {
+    id: 'c1',
+    title: 'HTML & CSS Essentials',
+    category: 'Frontend',
+    thumb: 'H',
+    lessons: [
+      { id:'c1-l1', title:'HTML Basics', duration:'8m' },
+      { id:'c1-l2', title:'Semantic HTML', duration:'10m' },
+      { id:'c1-l3', title:'CSS Fundamentals', duration:'12m' },
+      { id:'c1-l4', title:'Responsive Layouts', duration:'14m' }
+    ]
+  },
+  {
+    id: 'c2',
+    title: 'JavaScript Fundamentals',
+    category: 'Frontend',
+    thumb: 'JS',
+    lessons: [
+      { id:'c2-l1', title:'Variables & Types', duration:'6m' },
+      { id:'c2-l2', title:'Functions & Scope', duration:'10m' },
+      { id:'c2-l3', title:'DOM & Events', duration:'12m' },
+      { id:'c2-l4', title:'APIs & Fetch', duration:'14m' }
+    ]
+  },
+  {
+    id: 'c3',
+    title: 'UI/UX Basics',
+    category: 'Design',
+    thumb: 'U',
+    lessons: [
+      { id:'c3-l1', title:'Design Principles', duration:'7m' },
+      { id:'c3-l2', title:'Figma Workflow', duration:'9m' },
+      { id:'c3-l3', title:'Prototyping', duration:'11m' }
+    ]
+  },
+  {
+    id: 'c4',
+    title: 'Project: Build a Portfolio',
+    category: 'Project',
+    thumb: 'P',
+    lessons: [
+      { id:'c4-l1', title:'Plan & Wireframe', duration:'8m' },
+      { id:'c4-l2', title:'Design in Figma', duration:'14m' },
+      { id:'c4-l3', title:'HTML/CSS Build', duration:'20m' },
+      { id:'c4-l4', title:'Deploy & Share', duration:'6m' }
+    ]
+  }
+];
+
+const STORAGE_KEY = 'vibecoding_progress';
+const USER_KEY = 'vibecoding_user';
+
+let progress = {}; // { courseId: { completedLessons: Set([...]), completed: bool } }
+let currentCourse = null;
+let user = null;
+
+/* ---------- Storage helpers ---------- */
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  progress = raw ? JSON.parse(raw) : {};
+  // Convert arrays to Sets for runtime convenience
+  Object.keys(progress).forEach(cid=>{
+    if(progress[cid].completedLessons) progress[cid].completedLessons = new Set(progress[cid].completedLessons);
+  });
+  const rawUser = localStorage.getItem(USER_KEY);
+  user = rawUser ? JSON.parse(rawUser) : null;
+}
+function saveState(){
+  // Convert Sets back to arrays
+  const copy = {};
+  Object.keys(progress).forEach(cid=>{
+    copy[cid] = Object.assign({}, progress[cid]);
+    if(copy[cid].completedLessons) copy[cid].completedLessons = Array.from(copy[cid].completedLessons);
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+}
+function saveUser(){
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+/* ---------- UI render helpers ---------- */
+const courseListEl = document.getElementById('courseList');
+const courseNameEl = document.getElementById('courseName');
+const courseCategoryEl = document.getElementById('courseCategory');
+const courseThumbEl = document.getElementById('courseThumb');
+const lessonsListEl = document.getElementById('lessonsList');
+const progressInnerEl = document.getElementById('progressInner');
+const progressTextEl = document.getElementById('progressText');
+const markCompleteBtn = document.getElementById('markCompleteBtn');
+const resetProgressBtn = document.getElementById('resetProgress');
+const completedBadge = document.getElementById('completedBadge');
+const greetingEl = document.getElementById('greeting');
+const usernameHint = document.getElementById('usernameHint');
+const avatarEl = document.getElementById('avatar');
+
+/* ---------- Initialization ---------- */
+function init(){
+  loadState();
+  renderCourseList(COURSES);
+  const first = COURSES[0];
+  selectCourse(first.id);
+  applyUser();
+}
+init();
+
+/* ---------- Render course list ---------- */
+function renderCourseList(courses){
+  courseListEl.innerHTML = '';
+  courses.forEach(c=>{
+    const li = document.createElement('div');
+    li.className = 'course-item';
+    li.setAttribute('role','listitem');
+    li.dataset.id = c.id;
+    li.innerHTML = `
+      <div class="course-thumb" aria-hidden="true">${c.thumb}</div>
+      <div class="course-meta">
+        <h4>${c.title}</h4>
+        <small>${c.category} • ${c.lessons.length} lessons</small>
+      </div>
+    `;
+    li.addEventListener('click', ()=> selectCourse(c.id));
+    courseListEl.appendChild(li);
+  });
+  // Add simple search
+  document.getElementById('searchInput').addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase().trim();
+    Array.from(courseListEl.children).forEach(child=>{
+      const title = child.querySelector('h4').innerText.toLowerCase();
+      child.style.display = title.includes(q) ? '' : 'none';
+    });
+  });
+}
+
+/* ---------- Select and show a course ---------- */
+function selectCourse(courseId){
+  currentCourse = COURSES.find(c => c.id === courseId);
+  // Highlight active in list
+  Array.from(courseListEl.children).forEach(child=>{
+    child.classList.toggle('active', child.dataset.id === courseId);
+  });
+
+  // Render header
+  courseNameEl.textContent = currentCourse.title;
+  courseCategoryEl.textContent = currentCourse.category;
+  courseThumbEl.textContent = currentCourse.thumb;
+
+  // Ensure progress object for this course exists
+  if(!progress[currentCourse.id]) progress[currentCourse.id] = { completedLessons: new Set(), completed:false };
+
+  // Render lessons
+  renderLessons();
+
+  // Show controls
+  markCompleteBtn.style.display = 'inline-block';
+  resetProgressBtn.style.display = 'inline-block';
+  updateProgressUI();
+
+  // Button events
+  markCompleteBtn.onclick = ()=> {
+    progress[currentCourse.id].completed = true;
+    // mark all lessons as completed
+    currentCourse.lessons.forEach(l => progress[currentCourse.id].completedLessons.add(l.id));
+    saveState();
+    renderLessons();
+    updateProgressUI();
+  };
+  resetProgressBtn.onclick = ()=> {
+    progress[currentCourse.id].completedLessons = new Set();
+    progress[currentCourse.id].completed = false;
+    saveState();
+    renderLessons();
+    updateProgressUI();
+  };
+}
+
+/* ---------- Render lessons ---------- */
+function renderLessons(){
+  lessonsListEl.innerHTML = '';
+  currentCourse.lessons.forEach(lesson=>{
+    const done = progress[currentCourse.id] && progress[currentCourse.id].completedLessons.has(lesson.id);
+    const lessonEl = document.createElement('div');
+    lessonEl.className = 'lesson' + (done ? ' completed' : '');
+    lessonEl.innerHTML = `
+      <div class="check" role="button" aria-pressed="${done}" tabindex="0">
+        ${done ? '<i class="fa-solid fa-check" style="color:var(--success)"></i>' : ''}
+      </div>
+      <div style="flex:1">
+        <h4>${lesson.title}</h4>
+        <small class="muted">${lesson.duration}</small>
+      </div>
+      <div style="font-size:14px;color:var(--muted)">${done ? 'Done' : 'Pending'}</div>
+    `;
+    // click handlers to toggle
+    const checkEl = lessonEl.querySelector('.check');
+    checkEl.addEventListener('click', ()=>{
+      toggleLesson(lesson.id);
+    });
+    checkEl.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' ') toggleLesson(lesson.id);
+    });
+    lessonsListEl.appendChild(lessonEl);
+  });
+}
+
+/* ---------- Toggle a lesson done state ---------- */
+function toggleLesson(lessonId){
+  const set = progress[currentCourse.id].completedLessons;
+  if(set.has(lessonId)) set.delete(lessonId);
+  else set.add(lessonId);
+  // if all lessons done -> mark course completed
+  if(set.size === currentCourse.lessons.length) progress[currentCourse.id].completed = true;
+  else progress[currentCourse.id].completed = false;
+  saveState();
+  renderLessons();
+  updateProgressUI();
+}
+
+/* ---------- Update progress bar UI ---------- */
+function updateProgressUI(){
+  const data = progress[currentCourse.id];
+  const done = data.completedLessons.size;
+  const total = currentCourse.lessons.length;
+  const percent = Math.round((done / total) * 100);
+  progressInnerEl.style.width = percent + '%';
+  progressTextEl.textContent = percent + '%';
+  if(data.completed){
+    completedBadge.style.display = 'inline-flex';
+    markCompleteBtn.style.display = 'none';
+  } else {
+    completedBadge.style.display = 'none';
+    markCompleteBtn.style.display = 'inline-block';
+  }
+}
+
+/* ---------- Simple sign-in modal ---------- */
+const modal = document.getElementById('modal');
+const signinBtn = document.getElementById('signinBtn');
+signinBtn.addEventListener('click', openModal);
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalSave').addEventListener('click', ()=>{
+  const name = document.getElementById('nameInput').value.trim();
+  if(!name) return alert('Please enter a name');
+  user = { name };
+  saveUser();
+  applyUser();
+  closeModal();
+});
+function openModal(){
+  document.getElementById('nameInput').value = (user && user.name) ? user.name : '';
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden','false');
+}
+function closeModal(){
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden','true');
+}
+function applyUser(){
+  if(user && user.name){
+    greetingEl.textContent = `Hello, ${user.name}`;
+    usernameHint.textContent = 'Your progress is saved locally';
+    avatarEl.textContent = user.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+  } else {
+    greetingEl.textContent = 'Welcome';
+    usernameHint.textContent = 'Sign in to save progress';
+    avatarEl.textContent = 'IA';
+  }
+}
+
+/* ---------- small keyboard shortcut: N to create a quick note (dev-only) ---------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase()==='n' && (e.ctrlKey || e.metaKey)){
+    e.preventDefault();
+    openModal();
+  }
+});
+
+/* ---------- Optional: expose for debugging ---------- */
+window._vibecoding = {
+  COURSES, progress, loadState, saveState, selectCourse
+};
+</script>
+</body>
+  </html>
